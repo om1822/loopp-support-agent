@@ -33,6 +33,7 @@ export default function Page() {
   const [traces, setTraces] = useState<any[]>([]);
   const [meta, setMeta] = useState("");
   const [escalated, setEscalated] = useState(false);
+  const [citations, setCitations] = useState<any[]>([]);
   const [status, setStatus] = useState("");
   const [toolSteps, setToolSteps] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -52,6 +53,7 @@ export default function Page() {
     setStatus("Contacting agent — retrieving policies and running tools…");
     setToolSteps([]);
     setMeta("");
+    setCitations([]);
     try {
       const res = await fetch(`${API}/api/chat`, {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -75,6 +77,7 @@ export default function Page() {
             setStatus("");
             setToolSteps((evt.tools || []).map((t: any) => t.tool).filter(Boolean));
             setEscalated(!!evt.escalated);
+            setCitations(evt.citations || []);
             setMeta(`confidence ${evt.confidence} · ${evt.latency_ms}ms · $${evt.cost_usd_est} est. · ${evt.escalated ? "escalated to human" : "answered"}`);
           }
         }
@@ -199,6 +202,23 @@ export default function Page() {
                   </span>
                 </div>
               )}
+              {citations.length > 0 && (
+                <div style={{ marginTop: 10 }}>
+                  <div style={{ fontSize: 12, color: C.muted, marginBottom: 5 }}>
+                    {escalated ? "Policies checked before escalating:" : "Sources cited in this answer:"}
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                    {citations.map((c: any) => (
+                      <div key={c.n} title={c.excerpt}
+                        style={{ fontSize: 12.5, background: "#f8fafc", border: `1px solid ${C.border}`, borderRadius: 8, padding: "6px 10px", lineHeight: 1.45 }}>
+                        <b>[{c.n}] {c.title}</b>
+                        <span style={{ color: C.muted }}> · doc {c.doc_id} · chunk {c.chunk_id} · retrieval score {c.score}</span>
+                        <div style={{ color: C.muted, fontSize: 12, marginTop: 2 }}>“{c.excerpt}…”</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -209,7 +229,7 @@ export default function Page() {
               style={{ flex: "1 1 260px", padding: "11px 14px", borderRadius: 10, border: `1px solid ${C.border}`, fontSize: 14, outlineColor: C.brand }} />
             <button onClick={() => send(input)} disabled={busy}
               style={{ padding: "11px 18px", borderRadius: 10, border: "none", background: busy ? "#93c5fd" : C.brand, color: "#fff", fontWeight: 600, cursor: busy ? "default" : "pointer", fontSize: 14 }}>
-              {busy ? "Working…" : "Send"}
+              {busy ? "Working…” : "Send"}
             </button>
             <button onClick={toggleVoice}
               style={{ padding: "11px 14px", borderRadius: 10, border: `1px solid ${listening ? "#fca5a5" : C.border}`, background: listening ? "#fef2f2" : "#fff", color: listening ? "#b91c1c" : C.ink, cursor: "pointer", fontSize: 14 }}>
