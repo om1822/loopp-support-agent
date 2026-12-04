@@ -229,7 +229,7 @@ export default function Page() {
               style={{ flex: "1 1 260px", padding: "11px 14px", borderRadius: 10, border: `1px solid ${C.border}`, fontSize: 14, outlineColor: C.brand }} />
             <button onClick={() => send(input)} disabled={busy}
               style={{ padding: "11px 18px", borderRadius: 10, border: "none", background: busy ? "#93c5fd" : C.brand, color: "#fff", fontWeight: 600, cursor: busy ? "default" : "pointer", fontSize: 14 }}>
-              {busy ? "Working…” : "Send"}
+              {busy ? "Working..." : "Send"}
             </button>
             <button onClick={toggleVoice}
               style={{ padding: "11px 14px", borderRadius: 10, border: `1px solid ${listening ? "#fca5a5" : C.border}`, background: listening ? "#fef2f2" : "#fff", color: listening ? "#b91c1c" : C.ink, cursor: "pointer", fontSize: 14 }}>
