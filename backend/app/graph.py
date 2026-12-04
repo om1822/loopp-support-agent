@@ -129,15 +129,26 @@ def generate_answer(state: AgentState) -> str:
 
 
 def generate_mock_answer(state: AgentState) -> str:
-    """Deterministic composer — answers ONLY from retrieved chunks + tool facts."""
+    """Deterministic composer — answers ONLY from retrieved chunks + tool facts.
+
+    Every policy statement carries an inline citation marker [n], and the
+    answer ends with a Sources block mapping each marker to the exact
+    policy document and chunk it came from (with the retrieval score).
+    """
     lines = []
     if state.get("customer"):
         c = state["customer"]
         lines.append(f"Thanks — I found your account ({c['name']}, {c['plan']}, "
                      f"contract {c['contract_status']}).")
-    for chunk in state["chunks"][:3]:
-        lines.append(f"From our {chunk.title} policy: {chunk.text}")
-    if state["chunks"]:
+    used = state["chunks"][:3]
+    for i, chunk in enumerate(used, start=1):
+        lines.append(f"[{i}] From our {chunk.title} policy: {chunk.text}")
+    if used:
+        sources = "\n".join(
+            f"[{i}] {c.title} — doc {c.doc_id}, chunk {c.chunk_id}, "
+            f"retrieval score {c.score}"
+            for i, c in enumerate(used, start=1))
+        lines.append(f"Sources:\n{sources}")
         lines.append("If that doesn't cover it, I can escalate you to a human agent — just say so.")
     return "\n\n".join(lines)
 
@@ -190,7 +201,7 @@ def run_turn(session_id: str, message: str, email: str | None = None,
         TRACE_LOG.add(trace)
         return {"answer": "Something went wrong on my side — I've flagged this for a "
                           "human agent.", "escalated": True, "confidence": 0.0,
-                "chunks": [], "tools": [], "trace": trace}
+                "chunks": [], "citations": [], "tools": [], "trace": trace}
     trace.confidence = result.get("confidence", 0.0)
     trace.escalated = result.get("escalated", False)
     trace.tokens_out_est = max(1, len(result.get("answer", "")) // 4)
@@ -200,4 +211,8 @@ def run_turn(session_id: str, message: str, email: str | None = None,
             "confidence": result.get("confidence", 0.0),
             "chunks": [{"chunk_id": c.chunk_id, "title": c.title, "score": c.score}
                        for c in result.get("chunks", [])],
+            "citations": [{"n": i + 1, "chunk_id": c.chunk_id, "doc_id": c.doc_id,
+                           "title": c.title, "tier": c.tier, "score": c.score,
+                           "excerpt": c.text[:180]}
+                          for i, c in enumerate(result.get("chunks", [])[:3])],
             "tools": result.get("tool_results", []), "trace": trace}
