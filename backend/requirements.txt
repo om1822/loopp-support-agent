@@ -2,7 +2,7 @@ fastapi==0.165.0
 uvicorn[standard]==0.34.0
 pydantic==2.11.0
 langgraph==0.6.0
-langchain-core==0.3.0
+langchain-core==0.3.67
 httpx==0.28.1
 pytest==8.3.0
 # Optional, only when DATABASE_URL is set (pgvector path) — not installed by
