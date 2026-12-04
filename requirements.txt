@@ -1,0 +1,12 @@
+fastapi==0.165.0
+uvicorn[standard]==0.34.0
+pydantic==2.11.0
+langgraph==0.6.0
+langchain-core==0.3.0
+httpx==0.28.1
+pytest==8.3.0
+# Optional, only when DATABASE_URL is set (pgvector path):
+psycopg[binary]==3.2.0
+pgvector==0.3.6
+# Real LLM + embeddings use httpx (already above) against api.openai.com —
+# no openai package needed. Set OPENAI_API_KEY in backend/.env.
