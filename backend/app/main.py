@@ -52,7 +52,7 @@ def chat(req: ChatRequest):
         # Stream in word chunks so the UI can render progressively.
         for word in answer.split(" "):
             yield f"data: {json.dumps({'type': 'token', 'text': word + ' '})}\n\n"
-        yield f"data: {json.dumps({'type': 'done', 'escalated': result['escalated'], 'confidence': result['confidence'], 'chunks': result['chunks'], 'tools': result['tools'], 'latency_ms': result['trace'].latency_ms, 'cost_usd_est': result['trace'].cost_usd_est})}\n\n"
+        yield f"data: {json.dumps({'type': 'done', 'escalated': result['escalated'], 'confidence': result['confidence'], 'chunks': result['chunks'], 'citations': result['citations'], 'tools': result['tools'], 'latency_ms': result['trace'].latency_ms, 'cost_usd_est': result['trace'].cost_usd_est})}\n\n"
 
     return StreamingResponse(stream(), media_type="text/event-stream")
 
