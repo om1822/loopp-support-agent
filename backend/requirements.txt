@@ -5,8 +5,10 @@ langgraph==0.6.0
 langchain-core==0.3.0
 httpx==0.28.1
 pytest==8.3.0
-# Optional, only when DATABASE_URL is set (pgvector path):
-psycopg[binary]==3.2.0
-pgvector==0.3.6
+# Optional, only when DATABASE_URL is set (pgvector path) — not installed by
+# default: psycopg[binary]==3.2.0 resolves to an unpublished psycopg-binary
+# dev build and breaks the deploy; install 3.2.9+ separately if needed:
+# psycopg[binary]==3.2.9
+# pgvector==0.3.6
 # Real LLM + embeddings use httpx (already above) against api.openai.com —
 # no openai package needed. Set OPENAI_API_KEY in backend/.env.
