@@ -1,0 +1,13 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: loopp
+      POSTGRES_PASSWORD: loopp
+      POSTGRES_DB: loopp
+    ports:
+      - "5432:5432"
+    volumes:
+      - loopp_pgdata:/var/lib/postgresql/data
+volumes:
+  loopp_pgdata:
