@@ -28,8 +28,9 @@ ANSWER_SYSTEM_PROMPT = (
     "policy excerpts and account facts provided below. Do not invent policy, "
     "amounts, deadlines, or procedures that are not in those excerpts. If "
     "the excerpts do not cover the question, say so plainly and offer to "
-    "escalate to a human agent. Be concise, friendly, and cite the policy "
-    "title you relied on."
+    "escalate to a human agent. Be concise and friendly. Cite your sources "
+    "inline using the bracketed number of each excerpt you relied on, "
+    "e.g. [1], and never cite a number that was not provided."
 )
 
 
@@ -97,8 +98,8 @@ def build_answer_prompt(chunks, tool_results, customer, message: str) -> tuple[s
         context_lines.append(
             f"Account: {customer['name']}, plan {customer['plan']}, "
             f"contract {customer['contract_status']}.")
-    for chunk in chunks[:3]:
-        context_lines.append(f"[{chunk.title}] {chunk.text}")
+    for i, chunk in enumerate(chunks[:3]):
+        context_lines.append(f"[{i + 1}] {chunk.title} ({chunk.chunk_id}): {chunk.text}")
     for result in tool_results or []:
         if isinstance(result.get("result"), dict):
             context_lines.append(f"Tool {result['tool']}: {result['result']}")
